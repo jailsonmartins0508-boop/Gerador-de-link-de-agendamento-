@@ -343,3 +343,7 @@ router.post("/agendamentos/:id/cancelar", autenticar, (req, res) => {
 });
 
 module.exports = router;
+// Compartilhado com as rotas do admin (área do barbeiro).
+module.exports.anexarServicos = anexarServicos;
+module.exports.agendamentoPublico = agendamentoPublico;
+module.exports.SELECT_AGENDAMENTO = SELECT_AGENDAMENTO;

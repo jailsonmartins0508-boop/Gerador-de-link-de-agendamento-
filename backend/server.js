@@ -7,6 +7,7 @@ const cors = require("cors");
 const authRoutes = require("./routes/auth");
 const servicosRoutes = require("./routes/servicos");
 const agendamentosRoutes = require("./routes/agendamentos");
+const adminRoutes = require("./routes/admin");
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -27,6 +28,9 @@ app.use("/api/auth", authRoutes);
 // Serviços e agendamentos (Etapa 3)
 app.use("/api/servicos", servicosRoutes);
 app.use("/api", agendamentosRoutes);
+
+// Área do admin (Etapa 4) — só o dono da barbearia
+app.use("/api/admin", adminRoutes);
 
 // Em produção (Render), o próprio backend serve o site já construído
 // (frontend/dist). Só vale para rotas fora da API; a API continua em /api.

@@ -54,6 +54,13 @@ export const agendamentosApi = {
     api(`/api/agendamentos/${id}/cancelar`, { metodo: "POST", token }),
 };
 
+// Área do admin (só o dono da barbearia)
+export const adminApi = {
+  agenda: (data, token) => api(`/api/admin/agendamentos?data=${data}`, { token }),
+  mudarStatus: (id, status, token) =>
+    api(`/api/admin/agendamentos/${id}/status`, { metodo: "POST", corpo: { status }, token }),
+};
+
 export function formatarPreco(centavos) {
   return (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }

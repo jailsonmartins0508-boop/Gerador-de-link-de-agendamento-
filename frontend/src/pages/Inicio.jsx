@@ -35,6 +35,15 @@ export default function Inicio() {
         <button type="button" className="botao" onClick={() => navegar("/agendar")}>
           Agendar horário
         </button>
+        {usuario?.papel === "admin" && (
+          <button
+            type="button"
+            className="botao botao-secundario"
+            onClick={() => navegar("/admin")}
+          >
+            Área do admin
+          </button>
+        )}
         {usuario ? (
           <>
             <button

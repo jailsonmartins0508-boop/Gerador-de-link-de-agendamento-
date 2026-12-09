@@ -290,3 +290,56 @@ legend {
 .botao-perigo:hover { background: #3d1414; }
 .botao-perigo:disabled { opacity: 0.5; cursor: not-allowed; }
 
+
+/* Área do admin */
+.navegacao-dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.navegacao-dia input[type="date"] { flex: 1; min-width: 140px; }
+
+.lista-agendamentos { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
+
+.cartao-agendamento {
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--cartao);
+}
+
+.cartao-agendamento.status-cancelado,
+.cartao-agendamento.status-faltou { opacity: 0.65; }
+
+.agendamento-horario {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.etiqueta-status {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #332a10;
+  color: #ffd98a;
+}
+
+.status-concluido .etiqueta-status { background: #14331a; color: #b6f0b6; }
+.status-cancelado .etiqueta-status,
+.status-faltou .etiqueta-status { background: #3d1414; color: #ffb3b3; }
+
+.agendamento-cliente, .agendamento-servicos { margin: 4px 0; }
+
+.agendamento-cliente a { color: var(--dourado); }
+
+.acoes-agendamento { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+.botao-pequeno { width: auto; padding: 8px 14px; font-size: 0.9rem; }
