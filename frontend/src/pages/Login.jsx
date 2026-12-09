@@ -67,6 +67,9 @@ export default function Login() {
         <p className="rodape">
           Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
         </p>
+        <p className="rodape">
+          Prefere sem conta? <Link to="/agendar">Agendar só com nome e WhatsApp</Link>
+        </p>
       </div>
     </main>
   );

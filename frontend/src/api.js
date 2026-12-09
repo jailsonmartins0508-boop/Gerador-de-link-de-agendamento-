@@ -47,6 +47,8 @@ export const agendamentosApi = {
     return api(`/api/disponibilidade?servico_ids=${ids}&data=${data}`);
   },
   criar: (dados, token) => api("/api/agendamentos", { metodo: "POST", corpo: dados, token }),
+  // Sem login: só nome e telefone. Devolve também o link do WhatsApp.
+  criarPublico: (dados) => api("/api/agendamentos/publico", { metodo: "POST", corpo: dados }),
   meus: (token) => api("/api/agendamentos/meus", { token }),
   cancelar: (id, token) =>
     api(`/api/agendamentos/${id}/cancelar`, { metodo: "POST", token }),

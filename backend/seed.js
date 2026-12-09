@@ -62,6 +62,15 @@ function seed() {
      ON CONFLICT(email) DO NOTHING`
   ).run(adminEmail, senhaHash);
 
+  // Usuário "Visitante": dono dos agendamentos feitos sem login
+  // (só com nome e telefone). O nome e o telefone de cada visitante
+  // ficam guardados no próprio agendamento (cliente_nome/telefone).
+  db.prepare(
+    `INSERT INTO users (nome, telefone, email, senha_hash, papel)
+     VALUES ('Visitante', '', 'visitante@imperiobarber.com', ?, 'cliente')
+     ON CONFLICT(email) DO NOTHING`
+  ).run(bcrypt.hashSync("visitante-sem-login", 10));
+
   const counts = {
     services: db.prepare("SELECT COUNT(*) AS n FROM services").get().n,
     schedule: db.prepare("SELECT COUNT(*) AS n FROM schedule").get().n,

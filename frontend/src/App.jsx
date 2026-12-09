@@ -36,14 +36,7 @@ export default function App() {
               </SomenteDeslogado>
             }
           />
-          <Route
-            path="/agendar"
-            element={
-              <RotaProtegida>
-                <Agendar />
-              </RotaProtegida>
-            }
-          />
+          <Route path="/agendar" element={<Agendar />} />
           <Route
             path="/meus-agendamentos"
             element={

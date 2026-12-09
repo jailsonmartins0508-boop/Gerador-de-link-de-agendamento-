@@ -1,6 +1,9 @@
 const express = require("express");
+const bcrypt = require("bcryptjs");
 const db = require("../db");
 const { autenticar } = require("../auth");
+const { somenteDigitos, validarTelefone } = require("../validacao");
+const { linkWhatsApp, montarMensagemWhatsApp } = require("../whatsapp");
 const {
   agoraFortaleza,
   buscarOcupacao,
@@ -127,34 +130,33 @@ function agendamentoPublico(a) {
     fim: a.fim,
     status: a.status,
     criado_em: a.criado_em,
+    cliente_nome: a.cliente_nome || null,
+    cliente_telefone: a.cliente_telefone || null,
   };
 }
 
 const SELECT_AGENDAMENTO = `
   SELECT a.id, a.service_id, a.inicio, a.fim, a.status, a.criado_em,
+         a.cliente_nome, a.cliente_telefone,
          s.nome AS servico_nome, s.preco, s.duracao_min, s.grupo
   FROM appointments a
   JOIN services s ON s.id = a.service_id
 `;
 
-// POST /api/agendamentos — cria um agendamento (cliente logado).
-// Corpo: { servico_ids: [1, 4], data, hora_inicio } (ou o servico_id antigo).
-router.post("/agendamentos", autenticar, (req, res) => {
-  const { data, hora_inicio } = req.body || {};
-  const resolvido = resolverServicos(req.body || {});
-  if (resolvido.erro) {
-    return res.status(400).json({ erro: resolvido.erro });
-  }
-  const servicos = resolvido.servicos;
+// Cria um agendamento dentro de uma transação (BEGIN IMMEDIATE), com
+// revalidação de todas as regras no servidor. Usado tanto pelo cliente
+// logado quanto pelo visitante (sem login). Retorna { status, agendamento }
+// ou { status, erro }.
+function criarAgendamento({ userId, clienteNome, clienteTelefone, servicos, data, hora_inicio }) {
   const combinacao = validarCombinacao(servicos);
   if (!combinacao.valido) {
-    return res.status(400).json({ erro: combinacao.erro });
+    return { status: 400, erro: combinacao.erro };
   }
   if (!dataValida(data)) {
-    return res.status(400).json({ erro: "Informe uma data válida (AAAA-MM-DD)." });
+    return { status: 400, erro: "Informe uma data válida (AAAA-MM-DD)." };
   }
   if (!horaValida(hora_inicio)) {
-    return res.status(400).json({ erro: "Informe um horário válido (HH:MM)." });
+    return { status: 400, erro: "Informe um horário válido (HH:MM)." };
   }
 
   const duracao = duracaoTotal(servicos);
@@ -172,21 +174,19 @@ router.post("/agendamentos", autenticar, (req, res) => {
     const base = validarHorarioBase(servicos, data, hora_inicio);
     if (!base.valido) {
       db.exec("ROLLBACK");
-      return res.status(400).json({ erro: base.erro });
+      return { status: 400, erro: base.erro };
     }
     const ocupacao = buscarOcupacao(data);
     const conflito = haSobreposicao(inicioMs, fimMs, ocupacao);
     if (conflito) {
       db.exec("ROLLBACK");
-      return res
-        .status(409)
-        .json({ erro: "Esse horário acabou de ser ocupado. Escolha outro horário." });
+      return { status: 409, erro: "Esse horário acabou de ser ocupado. Escolha outro horário." };
     }
     const resultado = db
       .prepare(
-        "INSERT INTO appointments (user_id, service_id, inicio, fim, status) VALUES (?, ?, ?, ?, 'agendado')"
+        "INSERT INTO appointments (user_id, service_id, inicio, fim, status, cliente_nome, cliente_telefone) VALUES (?, ?, ?, ?, 'agendado', ?, ?)"
       )
-      .run(req.usuario.id, servicos[0].id, inicio, fim);
+      .run(userId, servicos[0].id, inicio, fim, clienteNome || null, clienteTelefone || null);
     const inserirServico = db.prepare(
       "INSERT INTO appointment_services (appointment_id, service_id) VALUES (?, ?)"
     );
@@ -197,10 +197,7 @@ router.post("/agendamentos", autenticar, (req, res) => {
     const criado = anexarServicos(
       db.prepare(`${SELECT_AGENDAMENTO} WHERE a.id = ?`).all(resultado.lastInsertRowid)
     )[0];
-    return res.status(201).json({
-      mensagem: "Agendamento confirmado!",
-      agendamento: agendamentoPublico(criado),
-    });
+    return { status: 201, agendamento: agendamentoPublico(criado) };
   } catch (err) {
     try {
       db.exec("ROLLBACK");
@@ -208,8 +205,100 @@ router.post("/agendamentos", autenticar, (req, res) => {
       // Já estava fora da transação.
     }
     console.error(err);
-    return res.status(500).json({ erro: "Erro interno do servidor. Tente novamente." });
+    return { status: 500, erro: "Erro interno do servidor. Tente novamente." };
   }
+}
+
+// Monta o link do WhatsApp da barbearia com os dados do agendamento.
+function whatsappDoAgendamento(agendamento, nome, telefone) {
+  const mensagem = montarMensagemWhatsApp({
+    nome,
+    telefone,
+    servicos: agendamento.servicos_nomes,
+    data: agendamento.data,
+    horaInicio: agendamento.hora_inicio,
+    horaFim: agendamento.hora_fim,
+    precoTotal: agendamento.preco_total,
+  });
+  return linkWhatsApp(mensagem);
+}
+
+// POST /api/agendamentos — cria um agendamento (cliente logado).
+// Corpo: { servico_ids: [1, 4], data, hora_inicio } (ou o servico_id antigo).
+router.post("/agendamentos", autenticar, (req, res) => {
+  const resolvido = resolverServicos(req.body || {});
+  if (resolvido.erro) {
+    return res.status(400).json({ erro: resolvido.erro });
+  }
+  const { data, hora_inicio } = req.body || {};
+  const resultado = criarAgendamento({
+    userId: req.usuario.id,
+    clienteNome: req.usuario.nome,
+    clienteTelefone: req.usuario.telefone,
+    servicos: resolvido.servicos,
+    data,
+    hora_inicio,
+  });
+  if (resultado.erro) {
+    return res.status(resultado.status).json({ erro: resultado.erro });
+  }
+  return res.status(201).json({
+    mensagem: "Agendamento confirmado!",
+    agendamento: resultado.agendamento,
+    whatsapp_url: whatsappDoAgendamento(resultado.agendamento, req.usuario.nome, req.usuario.telefone),
+  });
+});
+
+// Usuário "Visitante": dono dos agendamentos feitos sem login.
+function buscarVisitante() {
+  let visitante = db
+    .prepare("SELECT id FROM users WHERE email = 'visitante@imperiobarber.com'")
+    .get();
+  if (!visitante) {
+    const hash = bcrypt.hashSync("visitante-sem-login", 10);
+    const r = db
+      .prepare(
+        "INSERT OR IGNORE INTO users (nome, telefone, email, senha_hash, papel) VALUES ('Visitante', '', 'visitante@imperiobarber.com', ?, 'cliente')"
+      )
+      .run(hash);
+    visitante = { id: r.lastInsertRowid };
+  }
+  return visitante;
+}
+
+// POST /api/agendamentos/publico — cria um agendamento sem login,
+// só com nome e telefone (rota pública).
+// Corpo: { nome, telefone, servico_ids: [1, 4], data, hora_inicio }.
+router.post("/agendamentos/publico", (req, res) => {
+  const { nome, telefone, data, hora_inicio } = req.body || {};
+  const nomeLimpo = String(nome || "").trim();
+  if (nomeLimpo.length < 2) {
+    return res.status(400).json({ erro: "Informe seu nome (mínimo 2 caracteres)." });
+  }
+  if (!validarTelefone(telefone)) {
+    return res.status(400).json({ erro: "Informe um telefone válido com DDD, ex.: (99) 99999-9999." });
+  }
+  const resolvido = resolverServicos(req.body || {});
+  if (resolvido.erro) {
+    return res.status(400).json({ erro: resolvido.erro });
+  }
+  const telefoneDigitos = somenteDigitos(telefone);
+  const resultado = criarAgendamento({
+    userId: buscarVisitante().id,
+    clienteNome: nomeLimpo,
+    clienteTelefone: telefoneDigitos,
+    servicos: resolvido.servicos,
+    data,
+    hora_inicio,
+  });
+  if (resultado.erro) {
+    return res.status(resultado.status).json({ erro: resultado.erro });
+  }
+  return res.status(201).json({
+    mensagem: "Agendamento confirmado!",
+    agendamento: resultado.agendamento,
+    whatsapp_url: whatsappDoAgendamento(resultado.agendamento, nomeLimpo, telefoneDigitos),
+  });
 });
 
 // GET /api/agendamentos/meus — agendamentos do usuário logado.

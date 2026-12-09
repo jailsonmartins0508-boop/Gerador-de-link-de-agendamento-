@@ -76,4 +76,15 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 `);
 
+// Migração: agendamentos de visitantes guardam o nome e o telefone
+// informados na hora de agendar (sem criar conta).
+for (const coluna of ["cliente_nome TEXT", "cliente_telefone TEXT"]) {
+  const nomeColuna = coluna.split(" ")[0];
+  const existe = db
+    .prepare("PRAGMA table_info(appointments)")
+    .all()
+    .some((c) => c.name === nomeColuna);
+  if (!existe) db.exec(`ALTER TABLE appointments ADD COLUMN ${coluna}`);
+}
+
 module.exports = db;

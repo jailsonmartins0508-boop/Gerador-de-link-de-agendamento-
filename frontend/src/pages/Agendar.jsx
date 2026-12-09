@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import {
   agendamentosApi,
   formatarData,
@@ -8,11 +9,16 @@ import {
   lerToken,
   servicosApi,
 } from "../api";
+import { mascaraTelefone, somenteDigitos, validarTelefone } from "../validacao";
 
-// Página de agendamento: serviços -> data -> horário -> confirmação.
-// Rápidos podem combinar entre eles; longos vão sempre sozinhos.
+// Página de agendamento: seus dados -> serviços -> data -> horário -> confirmação.
+// Sem login: só nome e telefone. Rápidos podem combinar entre eles;
+// longos vão sempre sozinhos.
 export default function Agendar() {
   const navegar = useNavigate();
+  const { usuario } = useAuth();
+  const [nome, setNome] = useState("");
+  const [telefone, setTelefone] = useState("");
   const [servicos, setServicos] = useState([]);
   const [servicoIds, setServicoIds] = useState([]);
   const [data, setData] = useState(hojeIso());
@@ -60,6 +66,15 @@ export default function Agendar() {
       .finally(() => setCarregandoServicos(false));
   }, []);
 
+  // Quem já tem conta agenda com os dados dela (só leitura);
+  // quem não tem informa nome e telefone.
+  useEffect(() => {
+    if (usuario) {
+      setNome(usuario.nome || "");
+      setTelefone(mascaraTelefone(usuario.telefone || ""));
+    }
+  }, [usuario]);
+
   // Sempre que os serviços ou a data mudam, busca os horários disponíveis.
   useEffect(() => {
     setHoraEscolhida("");
@@ -95,18 +110,46 @@ export default function Agendar() {
   async function confirmar(e) {
     e.preventDefault();
     if (selecionados.length === 0 || !data || !horaEscolhida) return;
+    const nomeLimpo = nome.trim();
+    if (nomeLimpo.length < 2) {
+      setErro("Informe seu nome (mínimo 2 caracteres).");
+      return;
+    }
+    if (!validarTelefone(telefone)) {
+      setErro("Informe um telefone válido com DDD, ex.: (99) 99999-9999.");
+      return;
+    }
     setEnviando(true);
     setErro("");
     try {
-      const res = await agendamentosApi.criar(
-        { servico_ids: servicoIds, data, hora_inicio: horaEscolhida },
-        lerToken()
-      );
-      setSucesso(res.agendamento);
+      const token = lerToken();
+      const res = token
+        ? await agendamentosApi.criar(
+            { servico_ids: servicoIds, data, hora_inicio: horaEscolhida },
+            token
+          )
+        : await agendamentosApi.criarPublico({
+            nome: nomeLimpo,
+            telefone: somenteDigitos(telefone),
+            servico_ids: servicoIds,
+            data,
+            hora_inicio: horaEscolhida,
+          });
+      setSucesso({ ...res.agendamento, whatsapp_url: res.whatsapp_url });
     } catch (err) {
       setErro(err.message);
     } finally {
       setEnviando(false);
+    }
+  }
+
+  function outroAgendamento() {
+    setSucesso(null);
+    setServicoIds([]);
+    setHoraEscolhida("");
+    if (!usuario) {
+      setNome("");
+      setTelefone("");
     }
   }
 
@@ -127,9 +170,29 @@ export default function Agendar() {
             <br />
             📍 Rua Belo Leão, 1545 — Matadouro, Matões-MA
           </p>
-          <button type="button" className="botao" onClick={() => navegar("/meus-agendamentos")}>
-            Ver meus agendamentos
-          </button>
+          {sucesso.whatsapp_url && (
+            <a
+              className="botao"
+              href={sucesso.whatsapp_url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Enviar no WhatsApp
+            </a>
+          )}
+          <p className="ajuda">
+            Toque no botão acima para avisar a barbearia no WhatsApp com os
+            dados do seu agendamento.
+          </p>
+          {usuario ? (
+            <button type="button" className="botao botao-secundario" onClick={() => navegar("/meus-agendamentos")}>
+              Ver meus agendamentos
+            </button>
+          ) : (
+            <button type="button" className="botao botao-secundario" onClick={outroAgendamento}>
+              Fazer outro agendamento
+            </button>
+          )}
           <button
             type="button"
             className="botao botao-secundario"
@@ -154,7 +217,41 @@ export default function Agendar() {
         ) : (
           <form onSubmit={confirmar}>
             <fieldset>
-              <legend>1. Escolha os serviços</legend>
+              <legend>1. Seus dados</legend>
+              <p className="ajuda">
+                Sem criar conta: só o nome e o WhatsApp para a barbearia confirmar seu horário.
+              </p>
+              <label>
+                Nome
+                <input
+                  type="text"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  placeholder="Seu nome"
+                  autoComplete="name"
+                  disabled={Boolean(usuario)}
+                  required
+                />
+              </label>
+              <label>
+                WhatsApp
+                <input
+                  type="tel"
+                  value={telefone}
+                  onChange={(e) => setTelefone(mascaraTelefone(e.target.value))}
+                  placeholder="(99) 99999-9999"
+                  autoComplete="tel"
+                  disabled={Boolean(usuario)}
+                  required
+                />
+              </label>
+              {usuario && (
+                <p className="ajuda">Dados da sua conta. Para mudar, edite seu cadastro.</p>
+              )}
+            </fieldset>
+
+            <fieldset>
+              <legend>2. Escolha os serviços</legend>
               <p className="ajuda">
                 Pode marcar vários serviços rápidos juntos. Serviços longos vão sozinhos.
               </p>
@@ -189,7 +286,7 @@ export default function Agendar() {
             </fieldset>
 
             <fieldset>
-              <legend>2. Escolha a data</legend>
+              <legend>3. Escolha a data</legend>
               <input
                 type="date"
                 value={data}
@@ -204,7 +301,7 @@ export default function Agendar() {
 
             {servicoIds.length > 0 && data && (
               <fieldset>
-                <legend>3. Escolha o horário</legend>
+                <legend>4. Escolha o horário</legend>
                 {carregandoHorarios ? (
                   <p className="carregando-texto">Buscando horários...</p>
                 ) : fechado ? (
@@ -239,7 +336,14 @@ export default function Agendar() {
             <button
               type="submit"
               className="botao"
-              disabled={selecionados.length === 0 || !data || !horaEscolhida || enviando}
+              disabled={
+                selecionados.length === 0 ||
+                !data ||
+                !horaEscolhida ||
+                nome.trim().length < 2 ||
+                !validarTelefone(telefone) ||
+                enviando
+              }
             >
               {enviando ? "Confirmando..." : "Confirmar agendamento"}
             </button>
