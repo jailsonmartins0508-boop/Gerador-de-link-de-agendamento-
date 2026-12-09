@@ -9,12 +9,14 @@ Aplicativo web de agendamento da barbearia Império Barber
 **Stack:** React + Vite no front, Node/Express + SQLite no back — a opção
 mais simples que atende, roda toda local, sem depender de serviço externo.
 
-**Status: Etapas 1, 2 e 3 concluídas + agendamento com vários serviços + agendamento sem login com botão de WhatsApp.**
-Base + login e cadastro + agendamento. Vários serviços rápidos podem ser
+**Status: Etapas 1, 2, 3 e 4 concluídas + agendamento sem login com botão de WhatsApp.**
+Base + login e cadastro + agendamento + área do admin (agenda do dia com
+nome, telefone, serviços e status; mudar status para concluído, cancelado
+ou faltou). Vários serviços rápidos podem ser
 marcados juntos (preço soma, duração vale o tempo do serviço mais longo);
 serviços longos vão sempre sozinhos. Tempos: Social 25 min, Sobrancelha
-5 min, Barba 15 min. Área do admin, loja e relatórios ficam para as
-próximas etapas.
+5 min, Barba 15 min, Pigmentação 25 min. Bloqueio de horários pela área
+do admin, visão da semana e relatórios ficam para as próximas etapas.
 
 ## Agendamento sem login (nome + WhatsApp)
 
@@ -28,6 +30,16 @@ Rota pública: `POST /api/agendamentos/publico`
 `{ nome, telefone, servico_ids, data, hora_inicio }` → 201 com
 `agendamento` e `whatsapp_url`. Sem login, o cliente não cancela sozinho
 no app — o cancelamento é combinado com a barbearia no WhatsApp.
+
+## Área do admin (Etapa 4)
+
+Rota `/admin`, só para o login admin. Agenda do dia com nome, telefone
+(com link para o WhatsApp), serviços, horário, valor e status; navegação
+entre os dias e resumo (quantos agendamentos, valor previsto e concluído).
+O admin muda o status para concluído, cancelado ou faltou.
+Rotas da API (exigem token de admin): `GET /api/admin/agendamentos?data=AAAA-MM-DD`
+e `POST /api/admin/agendamentos/:id/status` `{ status }`. Cliente comum
+recebe 403 e sem token recebe 401.
 
 ## Estrutura de pastas
 
