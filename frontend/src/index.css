@@ -1,0 +1,292 @@
+/* Império Barber — visual preto e dourado, mobile-first. */
+:root {
+  --preto: #141414;
+  --preto-claro: #1f1f1f;
+  --dourado: #c9a227;
+  --dourado-claro: #e3c766;
+  --fundo: #111;
+  --cartao: #1c1c1c;
+  --texto: #f2f2f2;
+  --texto-apagado: #b3b3b3;
+  --borda: #333;
+  --erro-fundo: #3d1414;
+  --erro-texto: #ffb3b3;
+  --erro-borda: #7a2a2a;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fundo);
+}
+
+.pagina {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cartao {
+  width: 100%;
+  max-width: 420px;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  padding: 28px 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.marca {
+  margin: 0 0 4px;
+  color: var(--dourado);
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.subtitulo {
+  margin: 0 0 20px;
+  color: var(--texto-apagado);
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.info {
+  color: var(--texto-apagado);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+form { display: flex; flex-direction: column; gap: 14px; }
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  color: var(--texto);
+  background: var(--preto-claro);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  outline: none;
+}
+
+input:focus { border-color: var(--dourado); }
+
+.botao {
+  margin-top: 6px;
+  padding: 13px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #141414;
+  background: var(--dourado);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.botao:hover { background: var(--dourado-claro); }
+.botao:disabled { opacity: 0.6; cursor: wait; }
+
+.botao-secundario {
+  width: 100%;
+  color: var(--texto);
+  background: transparent;
+  border: 1px solid var(--borda);
+}
+
+.botao-secundario:hover { background: var(--preto-claro); }
+
+.erro {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  color: var(--erro-texto);
+  background: var(--erro-fundo);
+  border: 1px solid var(--erro-borda);
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.rodape {
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--texto-apagado);
+  font-size: 0.9rem;
+}
+
+.rodape a { color: var(--dourado-claro); font-weight: 600; }
+
+.carregando {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--texto-apagado);
+}
+
+/* Etapa 3 — agendamento */
+.pagina-larga { align-items: flex-start; padding-top: 24px; }
+.cartao-largo { max-width: 560px; }
+.carregando-texto { color: var(--texto-apagado); text-align: center; }
+
+fieldset {
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 0 0 16px;
+}
+
+legend {
+  padding: 0 6px;
+  font-weight: 700;
+  color: var(--dourado-claro);
+}
+
+.lista-servicos { display: flex; flex-direction: column; gap: 8px; }
+
+.opcao-servico {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--preto-claro);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.opcao-servico.selecionado { border-color: var(--dourado); background: #2a2410; }
+.opcao-servico input { width: auto; accent-color: var(--dourado); }
+.servico-nome { font-weight: 700; flex: 1; }
+.servico-detalhe { color: var(--texto-apagado); font-size: 0.85rem; white-space: nowrap; }
+
+.aviso {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  color: #ffd98a;
+  background: #332a10;
+  border: 1px solid #6b5518;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.ajuda { margin: 8px 0 0; color: var(--texto-apagado); font-size: 0.85rem; }
+
+.grade-horarios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.botao-horario {
+  padding: 12px 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--texto);
+  background: var(--preto-claro);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.botao-horario.selecionado {
+  color: #141414;
+  background: var(--dourado);
+  border-color: var(--dourado);
+}
+
+.resumo {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  color: var(--dourado-claro);
+  background: #2a2410;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.sucesso {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  color: #b6f0b6;
+  background: #14331a;
+  border: 1px solid #2a6b35;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.lista-agendamentos {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-agendamento {
+  padding: 14px;
+  background: var(--preto-claro);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+
+.agendamento-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.95rem;
+}
+
+.agendamento-info span { color: var(--texto-apagado); }
+
+.status {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status-agendado { color: #ffd98a; background: #332a10; }
+.status-concluido { color: #b6f0b6; background: #14331a; }
+.status-cancelado { color: #ffb3b3; background: #3d1414; }
+.status-faltou { color: #ffb3b3; background: #3d1414; }
+
+.agendamento-acoes { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.botao-perigo {
+  width: 100%;
+  color: #ffb3b3;
+  background: transparent;
+  border: 1px solid #7a2a2a;
+}
+
+.botao-perigo:hover { background: #3d1414; }
+.botao-perigo:disabled { opacity: 0.5; cursor: not-allowed; }
+
