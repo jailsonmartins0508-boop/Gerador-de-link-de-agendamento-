@@ -234,6 +234,33 @@ npm run seed   # pode rodar 2x: não duplica nada
 npm run dev    # em outro terminal, depois: curl http://localhost:3001/api/saude
 ```
 
+## Publicar no Render (plano grátis)
+
+O projeto já está pronto para o Render: o backend serve o site pronto
+(`frontend/dist`) na mesma origem, e o arquivo `render.yaml` na raiz
+descreve o serviço.
+
+1. Crie uma conta no GitHub e um repositório novo (ex.: `imperio-barber`).
+2. Envie este código para o repositório (`git push`).
+3. Crie uma conta no Render (render.com) e conecte o GitHub.
+4. No Render: New > Blueprint > escolha o repositório. O `render.yaml`
+   cria o serviço `imperio-barber` sozinho (plano grátis).
+5. Quando terminar, o Render mostra o link público, ex.:
+   `https://imperio-barber.onrender.com` — é esse link que vai na bio
+   do Instagram e no WhatsApp.
+
+Detalhes do plano grátis:
+- O serviço "dorme" após 15 minutos sem acesso; o primeiro visitante
+  espera cerca de 1 minuto até ele acordar.
+- O banco SQLite fica no disco do serviço, que é temporário no plano
+  grátis: os agendamentos podem se perder se o serviço reiniciar ou
+  for republicado. Para valer mesmo, o passo seguinte é o plano pago
+  (a partir de US$ 7/mês, sempre ligado) com disco persistente ou um
+  banco Postgres.
+- A senha do admin é gerada pelo Render (`ADMIN_PASSWORD` nas
+  variáveis de ambiente do serviço). Veja o valor no painel do Render
+  e troque-a no primeiro acesso.
+
 ## Melhorias futuras (não implementadas)
 
 - Lembrete por WhatsApp
