@@ -55,6 +55,8 @@ function seed() {
 
   // Admin de exemplo. Senha via .env (ADMIN_PASSWORD); padrão admin123 só
   // se a variável não existir — troque no primeiro acesso.
+  // A senha do admin sempre segue o valor de ADMIN_PASSWORD: se a
+  // variável mudar no Render, o próximo deploy atualiza a senha.
   const adminEmail = process.env.ADMIN_EMAIL || "admin@imperiobarber.com";
   const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
   if (!process.env.ADMIN_PASSWORD) {
@@ -66,7 +68,7 @@ function seed() {
   db.prepare(
     `INSERT INTO users (nome, telefone, email, senha_hash, papel)
      VALUES ('Administrador', '', ?, ?, 'admin')
-     ON CONFLICT(email) DO NOTHING`
+     ON CONFLICT(email) DO UPDATE SET senha_hash = excluded.senha_hash`
   ).run(adminEmail, senhaHash);
 
   // Usuário "Visitante": dono dos agendamentos feitos sem login
