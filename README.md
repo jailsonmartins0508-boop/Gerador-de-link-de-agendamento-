@@ -3,6 +3,9 @@
 Aplicativo web de agendamento da barbearia Império Barber
 (Rua Belo Leão, 1545, Matadouro, Matões-MA).
 
+**Link público (app de verdade, no ar): https://imperio-barber-4ipu.onrender.com**
+**Repositório:** https://github.com/jailsonmartins0508-boop/Gerador-de-link-de-agendamento-
+
 **Stack:** React + Vite no front, Node/Express + SQLite no back — a opção
 mais simples que atende, roda toda local, sem depender de serviço externo.
 
