@@ -116,7 +116,7 @@ Regras de horário (todas no servidor, em `backend/disponibilidade.js`, fuso
 America/Fortaleza):
 - Segunda a sábado, 8h às 18h; domingo fechado.
 - Pausa de almoço 12h às 14h: nenhum agendamento pode começar, terminar ou
-  cruzar esse período (ex.: Pigmentação de 40 min às 11h20 termina 12h00 e vale;
+  cruzar esse período (ex.: Degradê de 30 min às 11h20 termina 11h50 e vale;
   Combo de 45 min às 11h20 terminaria 12h05 e não vale).
 - Rápidos: grade de 40 em 40 min (8h, 8h40, 9h20, 10h, 10h40, 11h20, 14h,
   14h40, 15h20, 16h, 16h40, 17h20). Longos: só 8h, 10h, 14h e 16h.
