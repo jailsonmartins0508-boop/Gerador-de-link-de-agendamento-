@@ -32,7 +32,7 @@ export default function Login() {
       <div className="cartao">
         <p className="marca">💈 IMPÉRIO BARBER</p>
         <h1>Entrar</h1>
-        <p className="subtitulo">Acesse para agendar seu horário.</p>
+        <p className="subtitulo">Acesse sua conta para ver seus agendamentos.</p>
 
         {erro && <p className="erro" role="alert">{erro}</p>}
 

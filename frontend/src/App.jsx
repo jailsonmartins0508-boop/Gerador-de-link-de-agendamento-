@@ -20,14 +20,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route
-            path="/"
-            element={
-              <RotaProtegida>
-                <Inicio />
-              </RotaProtegida>
-            }
-          />
+          <Route path="/" element={<Inicio />} />
           <Route
             path="/login"
             element={
