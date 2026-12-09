@@ -11,7 +11,7 @@ const SERVICES = [
   { nome: "Barba", preco: 1000, duracao_min: 15, grupo: "rapido" },
   { nome: "Sobrancelha", preco: 500, duracao_min: 5, grupo: "rapido" },
   { nome: "Combo degradê + barba + sobrancelha", preco: 3000, duracao_min: 45, grupo: "rapido" },
-  { nome: "Pigmentação", preco: 1500, duracao_min: 40, grupo: "rapido" },
+  { nome: "Pigmentação", preco: 1500, duracao_min: 25, grupo: "rapido" },
   { nome: "Hidratação", preco: 1000, duracao_min: 20, grupo: "rapido" },
   // Longos — grade de 2 em 2 horas (inícios 8h, 10h, 14h e 16h)
   { nome: "Luzes", preco: 6000, duracao_min: 120, grupo: "longo" },
@@ -21,9 +21,16 @@ const SERVICES = [
 ];
 
 function seed() {
-  // Serviços (idempotente: só insere se ainda não existir pelo nome)
+  // Serviços (idempotente: insere se não existir; se já existir pelo
+  // nome, atualiza preço, duração e grupo — assim uma mudança aqui
+  // passa a valer no próximo deploy, sem apagar os agendamentos).
   const insertService = db.prepare(
-    "INSERT OR IGNORE INTO services (nome, preco, duracao_min, grupo, ativo) VALUES (?, ?, ?, ?, 1)"
+    `INSERT INTO services (nome, preco, duracao_min, grupo, ativo)
+     VALUES (?, ?, ?, ?, 1)
+     ON CONFLICT(nome) DO UPDATE SET
+       preco = excluded.preco,
+       duracao_min = excluded.duracao_min,
+       grupo = excluded.grupo`
   );
   for (const s of SERVICES) insertService.run(s.nome, s.preco, s.duracao_min, s.grupo);
 
