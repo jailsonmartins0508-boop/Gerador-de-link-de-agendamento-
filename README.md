@@ -6,12 +6,25 @@ Aplicativo web de agendamento da barbearia Império Barber
 **Stack:** React + Vite no front, Node/Express + SQLite no back — a opção
 mais simples que atende, roda toda local, sem depender de serviço externo.
 
-**Status: Etapas 1, 2 e 3 concluídas + agendamento com vários serviços.**
+**Status: Etapas 1, 2 e 3 concluídas + agendamento com vários serviços + agendamento sem login com botão de WhatsApp.**
 Base + login e cadastro + agendamento. Vários serviços rápidos podem ser
 marcados juntos (preço soma, duração vale o tempo do serviço mais longo);
 serviços longos vão sempre sozinhos. Tempos: Social 25 min, Sobrancelha
 5 min, Barba 15 min. Área do admin, loja e relatórios ficam para as
 próximas etapas.
+
+## Agendamento sem login (nome + WhatsApp)
+
+O cliente agenda sem criar conta: informa só nome e telefone na página
+`/agendar`. O agendamento fica salvo no banco (usuário "Visitante") e a
+tela de confirmação mostra o botão **Enviar no WhatsApp**, que abre a
+conversa com a barbearia (`BARBEARIA_WHATSAPP`, padrão 5549988949185)
+com a mensagem pronta: nome, telefone, serviços, data, horário e total.
+Quem já tem conta agenda com os dados dela e também recebe o botão.
+Rota pública: `POST /api/agendamentos/publico`
+`{ nome, telefone, servico_ids, data, hora_inicio }` → 201 com
+`agendamento` e `whatsapp_url`. Sem login, o cliente não cancela sozinho
+no app — o cancelamento é combinado com a barbearia no WhatsApp.
 
 ## Estrutura de pastas
 
